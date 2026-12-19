@@ -34,7 +34,6 @@ export class EmailConfirmComponent implements OnInit {
   ngOnInit(): void {
     const userId = this.route.snapshot.queryParams['userId'];
     const code = this.route.snapshot.queryParams['code'];
-    console.log(code);
 
     this.router.navigate([], { relativeTo: this.route, replaceUrl: true });
 

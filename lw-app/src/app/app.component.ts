@@ -1,3 +1,4 @@
+import { SeoService } from './seo.service';
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
@@ -24,12 +25,15 @@ export class AppComponent {
   constructor(
     public i18n: I18nService,
     private analytics: AnalyticsService,
-    private router: Router
+    private router: Router,
+    private seo: SeoService
   ) {
-    this.analytics.start();
     this.router.events
       .pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd))
-      .subscribe(event => this.analytics.hit(event.urlAfterRedirects));
+      .subscribe(event => {
+        this.seo.update(event.urlAfterRedirects.split(/[?#]/)[0]);
+        this.analytics.hit(event.urlAfterRedirects);
+      });
   }
 
   get copyrightYears(): string {

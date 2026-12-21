@@ -1,0 +1,10 @@
+{
+  "/": {
+    "title": "Learn Word — AI vocabulary cards and spaced repetition",
+    "description": "Learn Word is a free AI-assisted vocabulary app for creating flashcards from texts, saving translations and transcriptions, and reviewing words with spaced repetition."
+  },
+  "/about": {
+    "title": "About Learn Word — How AI flashcards and review work",
+    "description": "See how Learn Word turns your texts into draft flashcards, lets you check translations and organizes vocabulary for spaced repetition."
+  }
+}

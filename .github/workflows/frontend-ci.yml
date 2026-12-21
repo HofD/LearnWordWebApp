@@ -35,3 +35,11 @@ jobs:
 
       - name: Build production bundle
         run: npm run build
+
+      - name: Check analytics and SEO routing
+        run: |
+          node scripts/check-analytics.cjs
+          docker run --rm --network none \
+            -v "$PWD/nginx.conf:/etc/nginx/conf.d/default.conf:ro" \
+            -v "$PWD/dist/lw-app/browser:/usr/share/nginx/html:ro" \
+            -v "$PWD/scripts/check-seo.sh:/check.sh:ro" nginx:1.27-alpine sh /check.sh

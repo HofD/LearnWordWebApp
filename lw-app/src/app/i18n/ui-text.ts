@@ -115,7 +115,7 @@ export const uiText = {
       uncertain: 'No response received. Check your inbox before trying again.',
       disposable: 'Use a permanent email address instead of a temporary one.',
       unavailable: 'Registration is temporarily unavailable. Please try again later.',
-      success: 'Request accepted. If verification is needed, the email may take a few minutes. Check your spam folder too.'
+      success: 'Before your first sign-in, follow the confirmation link in your email. No email? Check your spam folder. Already confirmed your email? No new message will be sent. Sign in with your existing password or reset it.'
     },
     password: {
       resetTitle: 'Reset Password',
@@ -406,7 +406,7 @@ export const uiText = {
       uncertain: 'Ответ не получен. Проверьте почту перед повторной попыткой.',
       disposable: 'Укажите постоянный адрес электронной почты вместо временного.',
       unavailable: 'Регистрация временно недоступна. Попробуйте позже.',
-      success: 'Запрос принят. Если нужно подтвердить адрес, письмо может прийти через несколько минут. Проверьте также папку «Спам».'
+      success: 'Для первого входа подтвердите почту по ссылке из письма. Нет письма? Проверьте «Спам». Уже подтвердили почту? Повторного письма не будет. Войдите с прежним паролем или восстановите его.'
     },
     password: {
       resetTitle: 'Сброс пароля',

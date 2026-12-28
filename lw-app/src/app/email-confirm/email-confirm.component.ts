@@ -6,6 +6,9 @@ import { first } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { I18nService } from '../i18n/i18n.service';
 
+import { AnalyticsService } from '../shared/services/analytics.service';
+import { AnalyticsEvents } from '../shared/services/analytics-events';
+
 enum EmailStatus {
   Verifying,
   Failed,
@@ -24,6 +27,7 @@ export class EmailConfirmComponent implements OnInit {
   emailStatus = EmailStatus.Verifying;
 
   constructor(
+    private analytics: AnalyticsService,
     private route: ActivatedRoute,
     private router: Router,
     private authService: AuthService,
@@ -43,7 +47,9 @@ export class EmailConfirmComponent implements OnInit {
         next: () => {
           this.alertService.success(this.i18n.text().emailConfirm.success, { keepAfterRouteChange: true });
           this.emailStatus = EmailStatus.Verified;
-          this.router.navigate(['../login'], { relativeTo: this.route });
+          this.router.navigate(['../login'], { relativeTo: this.route }).then(navigated => {
+            if (navigated) this.analytics.reachGoal(AnalyticsEvents.EmailConfirmed);
+          });
         },
         error: () => {
           this.emailStatus = EmailStatus.Failed;

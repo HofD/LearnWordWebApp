@@ -1,4 +1,9 @@
 export const AnalyticsEvents = {
+    RegisterOpened: 'REGISTER_OPENED',
+    RegisterCaptchaSolved: 'REGISTER_CAPTCHA_SOLVED',
+    EmailConfirmed: 'EMAIL_CONFIRMED',
+    FirstLoginBrowser: 'FIRST_LOGIN_BROWSER',
+    FirstReviewBrowser: 'FIRST_REVIEW_BROWSER',
     RegisterAccepted: 'REGISTER_ACCEPTED',
     LoginSuccess: 'LOGIN_SUCCESS',
     CollectionCreated: 'COLLECTION_CREATED',

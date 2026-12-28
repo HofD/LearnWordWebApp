@@ -56,6 +56,21 @@ describe('RegisterComponent', () => {
     expect(component.canSubmit).toBeFalse();
   });
 
+  it('keeps the form editable on disposable email rejection and requires another check', async () => {
+    const config = { enabled: true, siteKey: 'test-key' };
+    await configure(config);
+    solve('first');
+    component.register();
+    expect(component.submitting).toBeTrue();
+    http.expectOne(req => req.url.endsWith('/api/account/register')).flush({ code: 'disposable_email' }, { status: 400, statusText: 'Bad Request' });
+    await configure(config);
+    expect(component.submitError).toBe(component.i18n.text().register.disposable);
+    expect(component.registerForm.value.email).toBe('test@example.org');
+    expect(component.submitting).toBeFalse();
+    expect(component.canSubmit).toBeFalse();
+    expect(goal).not.toHaveBeenCalledWith('REGISTER_ACCEPTED');
+  });
+
   it('requires a fresh token and records acceptance once per successful response', async () => {
     const config = { enabled: true, siteKey: 'test-key' };
     await configure(config);
@@ -63,20 +78,24 @@ describe('RegisterComponent', () => {
     solve('first');
     expect(component.canSubmit).toBeTrue();
     expire();
+    expect(component.captchaExpired).toBeTrue();
     expect(component.canSubmit).toBeFalse();
     solve('second');
+    expect(component.captchaExpired).toBeFalse();
     component.register();
     component.register();
     const request = http.expectOne(req => req.url.endsWith('/api/account/register'));
     expect(request.request.body).toEqual({ email: 'test@example.org', password: 'pass1!', captchaToken: 'second' });
+    const staleCallback = solve;
     request.flush({ code: 'captcha_invalid' }, { status: 400, statusText: 'Bad Request' });
-    expect(goal).not.toHaveBeenCalled();
+    expect(goal).not.toHaveBeenCalledWith('REGISTER_ACCEPTED');
     await configure(config);
+    staleCallback('stale');
     expect(window.smartCaptcha!.destroy).toHaveBeenCalledWith(0);
     expect(component.canSubmit).toBeFalse();
     solve('third');
     component.register();
     http.expectOne(req => req.url.endsWith('/api/account/register')).flush(null);
-    expect(goal).toHaveBeenCalledOnceWith('REGISTER_ACCEPTED');
+    expect(goal.calls.allArgs()).toEqual([['REGISTER_OPENED'], ['REGISTER_CAPTCHA_SOLVED'], ['REGISTER_ACCEPTED']]);
   });
 });

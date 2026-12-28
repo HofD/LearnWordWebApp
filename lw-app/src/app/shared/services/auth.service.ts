@@ -3,7 +3,7 @@ import { HttpClient, HttpHeaders, HttpErrorResponse } from '@angular/common/http
 import { Router } from '@angular/router';
 import { environment } from '../../../environments/environment';
 import { TokenStorageService } from './token-storage.service';
-import { EMPTY, Subject, catchError, finalize, lastValueFrom, switchMap, take, tap, throwError } from 'rxjs';
+import { EMPTY, Subject, catchError, finalize, lastValueFrom, switchMap, take, tap, timeout, throwError } from 'rxjs';
 import { AlertService } from './alert.service';
 import { I18nService } from '../../i18n/i18n.service';
 import { AnalyticsService } from './analytics.service';
@@ -37,11 +37,15 @@ export class AuthService {
 
     public register(user: { email: string; password: string; captchaToken?: string }) {
         return this.http.post(`${environment.apiUrl}/api/account/register`, user, httpOptions).pipe(
+            timeout({ first: 20000, with: () => throwError(() => new HttpErrorResponse({ status: 0 })) }),
             catchError((error: HttpErrorResponse) => {
                 const messages = this.i18n.text().register;
                 const message = error.status === 429 ? messages.limited
                     : error.error?.code === 'captcha_invalid' ? messages.captchaInvalid
-                    : error.status === 503 ? messages.captchaUnavailable
+                    : error.error?.code === 'captcha_unavailable' ? messages.captchaUnavailable
+                    : error.error?.code === 'disposable_email' ? messages.disposable
+                    : error.status === 0 ? messages.uncertain
+                    : error.status >= 500 ? messages.unavailable
                     : this.getErrorMessage(error);
                 return throwError(() => new Error(message));
             })
@@ -75,6 +79,7 @@ export class AuthService {
         this.tokenStorageService.saveRefreshToken(result.refreshToken);
         this.sendAuthStateChangeNotification(true);
         this.analytics.reachGoal(AnalyticsEvents.LoginSuccess);
+        this.analytics.firstInBrowser(AnalyticsEvents.FirstLoginBrowser);
     }
 
     public refreshToken() {

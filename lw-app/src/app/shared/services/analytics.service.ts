@@ -1,7 +1,7 @@
 import { isPlatformBrowser } from '@angular/common';
 import { Inject, Injectable, PLATFORM_ID } from '@angular/core';
 import { environment } from '../../../environments/environment';
-import { AnalyticsEventName } from './analytics-events';
+import { AnalyticsEventName, AnalyticsEvents } from './analytics-events';
 
 type MetricaWindow = Window & {
     ym?: {
@@ -82,7 +82,21 @@ export class AnalyticsService {
             return;
         }
 
+        this.start();
         (window as MetricaWindow).ym?.(environment.yandexMetricaCounterId, 'reachGoal', eventName, this.cleanParams(params));
+    }
+
+    // Only a browser-level signal. Never persist an account identifier.
+    firstInBrowser(event: typeof AnalyticsEvents.FirstLoginBrowser | typeof AnalyticsEvents.FirstReviewBrowser): void {
+        if (!this.canTrack()) return;
+        const key = 'lw.goal.' + event;
+        try {
+            if (window.localStorage.getItem(key)) return;
+            window.localStorage.setItem(key, '1');
+        } catch {
+            return;
+        }
+        this.reachGoal(event);
     }
 
     private canTrack(): boolean {

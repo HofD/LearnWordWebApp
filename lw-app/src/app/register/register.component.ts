@@ -23,10 +23,13 @@ export class RegisterComponent implements OnInit, OnDestroy {
   captchaState: 'loading' | 'failed' | 'disabled' | 'required' = 'loading';
   private captchaToken?: string;
   private widget?: number;
+  private widgetGeneration = 0;
   private destroyed = false;
   registerForm: FormGroup;
   submitting = false;
-  submitted = false;
+  submitError = '';
+  captchaExpired = false;
+  private captchaReported = false;
 
   constructor(
     private zone: NgZone,
@@ -40,12 +43,13 @@ export class RegisterComponent implements OnInit, OnDestroy {
   ) {
     this.registerForm = this.formBuilder.group({
       email: ['', [Validators.required, Validators.email]],
-      password: ['', [Validators.required, Validators.minLength(6)]],
+      password: ['', [Validators.required, Validators.minLength(6), Validators.pattern(/^(?=.*[0-9])(?=.*[^a-zA-Z0-9]).+$/)]],
       confirmPassword: ['', Validators.required]
     }, { validators: MustMatch('password', 'confirmPassword') });
   }
 
   ngOnInit() {
+    this.analytics.reachGoal(AnalyticsEvents.RegisterOpened);
     this.prepareCaptcha();
   }
 
@@ -55,6 +59,7 @@ export class RegisterComponent implements OnInit, OnDestroy {
   }
 
   private removeWidget() {
+    ++this.widgetGeneration;
     this.captchaToken = undefined;
     if (this.widget !== undefined) {
       window.smartCaptcha?.destroy(this.widget);
@@ -64,35 +69,46 @@ export class RegisterComponent implements OnInit, OnDestroy {
 
   async prepareCaptcha() {
     this.captchaState = 'loading';
+    this.captchaExpired = false;
     this.removeWidget();
+    const generation = this.widgetGeneration;
     try {
       const config = await firstValueFrom(this.authService.captchaConfig().pipe(timeout(10000)));
-      if (this.destroyed) return;
+      if (this.destroyed || generation !== this.widgetGeneration) return;
       if (config.enabled === false) {
         this.captchaState = 'disabled';
         return;
       }
       if (config.enabled !== true || !config.siteKey?.trim()) throw new Error('Invalid captcha configuration');
       const sdk = await loadCaptcha();
-      if (this.destroyed) return;
+      if (this.destroyed || generation !== this.widgetGeneration) return;
       this.captchaState = 'required';
       const id = sdk.render(this.captcha.nativeElement, {
         sitekey: config.siteKey,
         hl: this.i18n.language(),
         callback: token => this.zone.run(() => {
-          if (this.widget === id) this.captchaToken = token;
+          if (generation !== this.widgetGeneration || !token) return;
+          this.captchaToken = token;
+          this.captchaExpired = false;
+          if (!this.captchaReported) {
+            this.captchaReported = true;
+            this.analytics.reachGoal(AnalyticsEvents.RegisterCaptchaSolved);
+          }
         })
       });
       this.widget = id;
       sdk.subscribe(id, 'token-expired', () => this.zone.run(() => {
-        if (this.widget === id) this.captchaToken = undefined;
+        if (generation !== this.widgetGeneration) return;
+        this.captchaToken = undefined;
+        this.captchaExpired = !this.submitting;
       }));
       for (const event of ['javascript-error', 'network-error'] as const) {
         sdk.subscribe(id, event, () => this.zone.run(() => {
-          if (this.widget === id) this.captchaState = 'failed';
+          if (generation === this.widgetGeneration) this.captchaState = 'failed';
         }));
       }
     } catch {
+      if (generation !== this.widgetGeneration) return;
       this.captchaState = 'failed';
     }
   }
@@ -103,10 +119,9 @@ export class RegisterComponent implements OnInit, OnDestroy {
   }
 
   register() {
-    this.submitted = true;
-
     if (!this.canSubmit) return;
 
+    this.submitError = '';
     this.submitting = true;
 
     const { email, password } = this.registerForm.value;
@@ -114,11 +129,12 @@ export class RegisterComponent implements OnInit, OnDestroy {
       .subscribe({
         next: () => {
           this.analytics.reachGoal(AnalyticsEvents.RegisterAccepted);
-          this.alertService.success(this.i18n.text().register.success, { keepAfterRouteChange: true });
+          if (this.destroyed) return;
+          this.alertService.success(this.i18n.text().register.success, { keepAfterRouteChange: true, autoClose: false });
           this.router.navigate(['../login'], { relativeTo: this.route });
         },
         error: error => {
-          this.alertService.error(error.message, { autoClose: false });
+          this.submitError = error.message;
           this.submitting = false;
           if (!this.destroyed) this.prepareCaptcha();
         }

@@ -80,6 +80,7 @@ export class ReviewComponent implements OnInit, OnDestroy {
     this.loaded = true;
     if (cards.length > 0 && !this.reviewStarted) {
       this.reviewStarted = true;
+      this.analytics.firstInBrowser(AnalyticsEvents.FirstReviewBrowser);
       this.analytics.reachGoal(AnalyticsEvents.ReviewStarted, { collectionId: this.collectionId, cardsCount: cards.length });
     }
     if (cards.length === 0 && this.session) this.completeSession();

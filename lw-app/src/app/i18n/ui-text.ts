@@ -110,7 +110,12 @@ export const uiText = {
       captchaInvalid: 'Please complete the security check again.',
       retry: 'Retry',
       limited: 'Too many attempts. Please try again later.',
-      success: 'Request accepted. If your email needs verification, check your inbox.'
+      pending: 'Submitting…',
+      expired: 'Security check expired. Please complete it again.',
+      uncertain: 'No response received. Check your inbox before trying again.',
+      disposable: 'Use a permanent email address instead of a temporary one.',
+      unavailable: 'Registration is temporarily unavailable. Please try again later.',
+      success: 'Request accepted. If verification is needed, the email may take a few minutes. Check your spam folder too.'
     },
     password: {
       resetTitle: 'Reset Password',
@@ -396,7 +401,12 @@ export const uiText = {
       captchaInvalid: 'Пройдите проверку ещё раз.',
       retry: 'Повторить',
       limited: 'Слишком много попыток. Повторите позже.',
-      success: 'Запрос принят. Если адрес требует подтверждения, проверьте почту.'
+      pending: 'Отправляем…',
+      expired: 'Время проверки истекло. Пройдите её ещё раз.',
+      uncertain: 'Ответ не получен. Проверьте почту перед повторной попыткой.',
+      disposable: 'Укажите постоянный адрес электронной почты вместо временного.',
+      unavailable: 'Регистрация временно недоступна. Попробуйте позже.',
+      success: 'Запрос принят. Если нужно подтвердить адрес, письмо может прийти через несколько минут. Проверьте также папку «Спам».'
     },
     password: {
       resetTitle: 'Сброс пароля',

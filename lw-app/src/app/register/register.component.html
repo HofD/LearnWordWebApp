@@ -6,23 +6,23 @@
         </div>
         <div class="mb-3">
             <label for="email" class="form-label">{{i18n.text().register.email}}</label>
-            <input formControlName="email" type="email" class="form-control" id="email" [placeholder]="i18n.text().common.emailPlaceholder"
+            <input formControlName="email" type="email" class="form-control" id="email" autocomplete="email" [readOnly]="submitting" [placeholder]="i18n.text().common.emailPlaceholder"
                 [ngClass]="{ 'is-invalid': validateControl('email') }">
             <div *ngIf="validateControl('email') && hasError('email', 'required')" class="invalid-feedback">{{i18n.text().password.emailRequired}}</div>
             <div *ngIf="validateControl('email') && hasError('email', 'email')" class="invalid-feedback">{{i18n.text().password.emailInvalid}}</div>
         </div>
         <div class="mb-3">
             <label for="password" class="form-label">{{i18n.text().register.password}}</label>
-            <input formControlName="password" type="password" class="form-control" id="password"
+            <input formControlName="password" type="password" autocomplete="new-password" [readOnly]="submitting" class="form-control" id="password"
                 aria-describedby="passwordHelp" [ngClass]="{ 'is-invalid': validateControl('password') }">
             <div *ngIf="validateControl('password') && hasError('password', 'required')" class="invalid-feedback">
                 {{i18n.text().password.passwordRequired}}</div>
-            <div id="passwordHelp" class="form-text">{{i18n.text().register.passwordHelp}}</div>
+            <div id="passwordHelp" class="form-text" [class.text-danger]="validateControl('password')">{{i18n.text().register.passwordHelp}}</div>
 
         </div>
         <div class="mb-3">
             <label for="confirmPassword" class="form-label">{{i18n.text().register.confirmPassword}}</label>
-            <input formControlName="confirmPassword" type="password" class="form-control" id="confirmPassword">
+            <input formControlName="confirmPassword" type="password" autocomplete="new-password" [readOnly]="submitting" class="form-control" id="confirmPassword">
         </div>
         <div *ngIf="validateControl('confirmPassword') && hasError('confirmPassword', 'mustMatch')" class="text-danger">{{i18n.text().register.mismatch}}</div>
         <div #captcha [style.height.px]="captchaState === 'disabled' ? 0 : 100" [hidden]="captchaState === 'failed'"></div>
@@ -31,8 +31,10 @@
             {{i18n.text().register.captchaUnavailable}}
             <button type="button" class="btn btn-link" (click)="prepareCaptcha()" [disabled]="submitting">{{i18n.text().register.retry}}</button>
         </div>
-        <div class="form-actions">
-            <button [disabled]="!canSubmit" type="submit" class="btn btn-dark">{{i18n.text().register.submit}}</button>
+        <div role="status" *ngIf="captchaExpired && captchaState === 'required'">{{i18n.text().register.expired}}</div>
+        <div role="alert" class="text-danger" *ngIf="submitError">{{submitError}}</div>
+        <div class="form-actions" aria-live="polite">
+            <button [disabled]="!canSubmit" type="submit" class="btn btn-dark">{{submitting ? i18n.text().register.pending : i18n.text().register.submit}}</button>
             <a routerLink="/login" class="btn btn-outline-secondary">{{i18n.text().register.login}}</a>
         </div>
     </form>

@@ -1,5 +1,5 @@
 <div class="page-shell-narrow">
-    <form class="auth-panel stack" [formGroup]="registerForm" (ngSubmit)="register()">
+    <form class="auth-panel stack ym-disable-keys" [formGroup]="registerForm" (ngSubmit)="register()">
         <div class="page-heading mb-0">
             <h1>{{i18n.text().register.title}}</h1>
             <p>{{i18n.text().register.intro}}</p>
@@ -24,8 +24,15 @@
             <label for="confirmPassword" class="form-label">{{i18n.text().register.confirmPassword}}</label>
             <input formControlName="confirmPassword" type="password" class="form-control" id="confirmPassword">
         </div>
+        <div *ngIf="validateControl('confirmPassword') && hasError('confirmPassword', 'mustMatch')" class="text-danger">{{i18n.text().register.mismatch}}</div>
+        <div #captcha [style.height.px]="captchaState === 'disabled' ? 0 : 100" [hidden]="captchaState === 'failed'"></div>
+        <div *ngIf="captchaState === 'loading'" role="status">{{i18n.text().register.captchaLoading}}</div>
+        <div *ngIf="captchaState === 'failed'" role="alert">
+            {{i18n.text().register.captchaUnavailable}}
+            <button type="button" class="btn btn-link" (click)="prepareCaptcha()" [disabled]="submitting">{{i18n.text().register.retry}}</button>
+        </div>
         <div class="form-actions">
-            <button [disabled]="!registerForm.valid" type="submit" class="btn btn-dark">{{i18n.text().register.submit}}</button>
+            <button [disabled]="!canSubmit" type="submit" class="btn btn-dark">{{i18n.text().register.submit}}</button>
             <a routerLink="/login" class="btn btn-outline-secondary">{{i18n.text().register.login}}</a>
         </div>
     </form>

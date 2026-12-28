@@ -3,7 +3,6 @@ import { HttpClient, HttpHeaders, HttpErrorResponse } from '@angular/common/http
 import { Router } from '@angular/router';
 import { environment } from '../../../environments/environment';
 import { TokenStorageService } from './token-storage.service';
-import { User } from '../models/user.model'
 import { EMPTY, Subject, catchError, finalize, lastValueFrom, switchMap, take, tap, throwError } from 'rxjs';
 import { AlertService } from './alert.service';
 import { I18nService } from '../../i18n/i18n.service';
@@ -32,9 +31,20 @@ export class AuthService {
         public router: Router
     ) { }
 
-    public register(user: User) {
+    public captchaConfig() {
+        return this.http.get<{ enabled: boolean; siteKey: string }>(`${environment.apiUrl}/api/account/captcha`);
+    }
+
+    public register(user: { email: string; password: string; captchaToken?: string }) {
         return this.http.post(`${environment.apiUrl}/api/account/register`, user, httpOptions).pipe(
-            catchError(this.handleError)
+            catchError((error: HttpErrorResponse) => {
+                const messages = this.i18n.text().register;
+                const message = error.status === 429 ? messages.limited
+                    : error.error?.code === 'captcha_invalid' ? messages.captchaInvalid
+                    : error.status === 503 ? messages.captchaUnavailable
+                    : this.getErrorMessage(error);
+                return throwError(() => new Error(message));
+            })
         );
     }
 

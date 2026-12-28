@@ -104,7 +104,13 @@ export const uiText = {
       passwordHelp: 'Password length must be 6 or more symbols and must have at least one non-alphanumeric character and one digit.',
       submit: 'Register',
       login: 'Log In',
-      success: 'Registration successful, please check your email for verification instructions'
+      mismatch: 'Passwords must match.',
+      captchaLoading: 'Loading security check…',
+      captchaUnavailable: 'Security check unavailable. Please try again.',
+      captchaInvalid: 'Please complete the security check again.',
+      retry: 'Retry',
+      limited: 'Too many attempts. Please try again later.',
+      success: 'Request accepted. If your email needs verification, check your inbox.'
     },
     password: {
       resetTitle: 'Reset Password',
@@ -384,7 +390,13 @@ export const uiText = {
       passwordHelp: 'Пароль должен быть не короче 6 символов и содержать хотя бы один не буквенно-цифровой символ и одну цифру.',
       submit: 'Зарегистрироваться',
       login: 'Войти',
-      success: 'Регистрация успешна, проверьте email для подтверждения аккаунта'
+      mismatch: 'Пароли должны совпадать.',
+      captchaLoading: 'Загружаем проверку…',
+      captchaUnavailable: 'Проверка недоступна. Попробуйте ещё раз.',
+      captchaInvalid: 'Пройдите проверку ещё раз.',
+      retry: 'Повторить',
+      limited: 'Слишком много попыток. Повторите позже.',
+      success: 'Запрос принят. Если адрес требует подтверждения, проверьте почту.'
     },
     password: {
       resetTitle: 'Сброс пароля',

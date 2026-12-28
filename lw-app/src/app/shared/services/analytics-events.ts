@@ -1,5 +1,5 @@
 export const AnalyticsEvents = {
-    RegisterSuccess: 'REGISTER_SUCCESS',
+    RegisterAccepted: 'REGISTER_ACCEPTED',
     LoginSuccess: 'LOGIN_SUCCESS',
     CollectionCreated: 'COLLECTION_CREATED',
     CollectionPublished: 'COLLECTION_PUBLISHED',

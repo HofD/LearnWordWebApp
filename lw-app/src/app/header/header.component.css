@@ -41,6 +41,10 @@
 }
 
 .language-option {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
   min-width: 2.25rem;
   min-height: 2rem;
   padding: 0 0.55rem;

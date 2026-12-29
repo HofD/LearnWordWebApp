@@ -1,5 +1,5 @@
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark px-0">
-  <a class="navbar-brand" routerLink="collections">
+  <a class="navbar-brand" [routerLink]="homePath">
     <img
       src="assets/brand/learn-word-icon.png"
       width="32"
@@ -10,6 +10,14 @@
       loading="lazy">
     {{i18n.text().common.brand}}
   </a>
+  <div *ngIf="i18n.page()" class="language-switcher ms-auto me-2 order-lg-last" role="group" [attr.aria-label]="i18n.text().header.selectLanguage">
+    <a *ngFor="let language of i18n.languageLinks()" class="language-option"
+       [routerLink]="language.path === '/ru/' ? '/ru' : language.path"
+       [attr.hreflang]="language.code"
+       [class.active]="language.code === i18n.language()"
+       [attr.aria-current]="language.code === i18n.language() ? 'page' : null"
+       (click)="setLanguage(language.code)">{{language.label}}</a>
+  </div>
   <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarHeader" aria-controls="navbarHeader" aria-expanded="false" [attr.aria-label]="i18n.text().header.toggleNavigation">
     <span class="navbar-toggler-icon"></span>
   </button>
@@ -17,18 +25,18 @@
   <div class="collapse navbar-collapse" id="navbarHeader">
     <ul class="navbar-nav me-auto mb-2 mb-lg-0">
       <li class="nav-item">
-        <a class="nav-link" routerLink="collections" routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}">{{i18n.text().header.home}}</a>
+        <a class="nav-link" [routerLink]="homePath" routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}">{{i18n.text().header.home}}</a>
       </li>
       <li class="nav-item">
         <a class="nav-link" routerLink="explore" routerLinkActive="active">{{i18n.text().social.explore}}</a>
       </li>
       <li class="nav-item">
-        <a class="nav-link" routerLink="about" routerLinkActive="active">{{i18n.text().header.about}}</a>
+        <a class="nav-link" [routerLink]="i18n.language() === 'ru' ? '/ru/about' : '/about'" routerLinkActive="active">{{i18n.text().header.about}}</a>
       </li>
     </ul>
     <div class="header-actions">
       <button *ngIf="isUserAuthenticated || isLoggedIn()" type="button" class="nav-link logout-link" (click)="logout()">{{i18n.text().header.logout}}</button>
-      <div class="language-switcher" role="group" [attr.aria-label]="i18n.text().header.selectLanguage">
+      <div *ngIf="!i18n.page()" class="language-switcher" role="group" [attr.aria-label]="i18n.text().header.selectLanguage">
         <button
           *ngFor="let language of i18n.languages"
           type="button"

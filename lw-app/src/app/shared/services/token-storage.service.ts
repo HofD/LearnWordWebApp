@@ -23,7 +23,12 @@ export class TokenStorageService {
     }
 
     public getToken(): string | null {
-        return window.sessionStorage.getItem(TOKEN_KEY);
+        try {
+            return window.sessionStorage.getItem(TOKEN_KEY);
+        } catch {
+            // A browser blocking storage has no readable session.
+            return null;
+        }
     }
 
     public saveRefreshToken(token: string): void {

@@ -11,7 +11,6 @@ import { CollectionsComponent } from './collections/collections.component';
 import { authGuard } from './shared/services/auth.guard';
 import { CollectionComponent } from './collection/collection.component';
 import { ReviewComponent } from './review/review.component';
-import { AboutComponent } from './about/about.component';
 
 export const routes: Routes = [
     { path: '', component: HomeComponent },
@@ -26,5 +25,7 @@ export const routes: Routes = [
     { path: 'collections/:id', component: CollectionComponent, canActivate: [authGuard] },
     { path: 'review/:collectionId', component: ReviewComponent, canActivate: [authGuard] },
     { path: 'coach-diagnostics/:sessionId', loadComponent: () => import('./coach/coach-diagnostics.component').then(module => module.CoachDiagnosticsComponent), canActivate: [authGuard] },
-    { path: 'about', component: AboutComponent }
+    { path: 'about', component: HomeComponent },
+    { path: 'ru', component: HomeComponent },
+    { path: 'ru/about', component: HomeComponent }
 ];

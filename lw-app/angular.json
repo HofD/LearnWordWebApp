@@ -23,7 +23,9 @@
             "assets": [
               "src/favicon.ico",
               "src/robots.txt",
-              "src/sitemap.xml",
+              "src/preview.png",
+              { "glob": "bootstrap.min.css", "input": "node_modules/bootstrap/dist/css", "output": "assets/bootstrap" },
+              { "glob": "bootstrap.bundle.min.js", "input": "node_modules/bootstrap/dist/js", "output": "assets/bootstrap" },
               "src/assets"
             ],
             "styles": [
@@ -37,6 +39,7 @@
                 "input": "src/index.prod.html",
                 "output": "index.html"
               },
+              "optimization": { "styles": { "inlineCritical": false } },
               "budgets": [
                 {
                   "type": "initial",

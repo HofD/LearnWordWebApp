@@ -3,22 +3,62 @@
 set -eu
 nginx -t
 nginx
-base=http://127.0.0.1
-wget -qO- "$base/" | grep -q 'canonical" href="https://learnword.online/"'
-wget -qO- "$base/about" >/tmp/about
-grep -q '<title>About Learn Word' /tmp/about
-grep -q 'canonical" href="https://learnword.online/about"' /tmp/about
+origin=https://learnword.online
+routes=/usr/share/nginx/html/seo-check.txt
+test -s "$routes"
+
+request() {
+  echo "Checking $1"
+  status=$(curl -sS --retry 3 --retry-connrefused -D /tmp/headers -o /tmp/page \
+    -w '%{http_code}' "http://127.0.0.1$1")
+  if [ "$status" != "$2" ]; then
+    cat /tmp/headers >&2
+    exit 1
+  fi
+}
+
+redirect() {
+  request "$1?utm_source=test&lang=en" 301
+  tr -d '\r' </tmp/headers | grep -Fxq "Location: $2?utm_source=test&lang=en"
+}
+
+request /robots.txt 200
+grep -Fq "Sitemap: $origin/sitemap.xml" /tmp/page
+request /sitemap.xml 200
+grep -o '<loc>[^<]*</loc>' /tmp/page | sort >/tmp/actual
+sed "s|.*|<loc>$origin&</loc>|" "$routes" | sort >/tmp/expected
+diff /tmp/expected /tmp/actual
+
+while IFS= read -r route || [ -n "$route" ]; do
+  request "$route" 200
+  grep -iq '^Cache-Control: no-cache' /tmp/headers
+  grep -iq '^Content-Type: text/html' /tmp/headers
+  if grep -iq 'noindex' /tmp/headers /tmp/page; then exit 1; fi
+  grep -Fq "rel=\"canonical\" href=\"$origin$route\"" /tmp/page
+  test "$(grep -o 'rel="canonical"' /tmp/page | wc -l)" -eq 1
+  test "$(grep -oE '<h1[ >]' /tmp/page | wc -l)" -eq 1
+  grep -Eq '<main[ >]' /tmp/page
+  grep -Fq 'href="/register"' /tmp/page
+  preview=$(grep -o 'property="og:image" content="[^"]*"' /tmp/page | cut -d '"' -f 4)
+  case "$preview" in "$origin"/*) ;; *) exit 1 ;; esac
+  request "${preview#"$origin"}" 200
+  grep -iq '^Content-Type: image/png' /tmp/headers
+  case "$route" in */) ;; *) redirect "$route/" "$route" ;; esac
+done <"$routes"
+
 for route in register login confirm forgot-password reset-password explore collections shared/collections/test collections/1 review/1 coach-diagnostics/1; do
-  wget -qO- "$base/$route?code=test" >/tmp/page
+  request "/$route?code=test" 200
+  grep -iq '^X-Robots-Tag: noindex, nofollow' /tmp/headers
+  grep -iq '^Cache-Control: no-cache' /tmp/headers
   grep -q 'noindex, nofollow' /tmp/page
-  ! grep -q canonical /tmp/page || exit 1
+  if grep -Eq 'rel="(canonical|alternate)"|application/ld\+json|property="og:|name="twitter:|<main[ >]|<h1[ >]' /tmp/page; then exit 1; fi
 done
-for route in missing missing.js about/missing collections/1/missing private.html; do
-  wget -S -O /dev/null "$base/$route" 2>&1 | grep -q '404 Not Found'
+for route in missing missing.js about/missing ru/missing collections/1/missing private.html seo-check.txt; do
+  request "/$route" 404
 done
-for route in about/ index.html about.html; do
-  wget -S -O /dev/null "$base/$route" 2>&1 | grep -q '301 Moved'
-done
-wget -qO- "$base/robots.txt" | grep -q sitemap.xml
-wget -qO- "$base/sitemap.xml" | grep -q /about
+redirect /ru /ru/
+redirect /index.html /
+redirect /about.html /about
+redirect /ru.html /ru/
+redirect /ru-about.html /ru/about
 echo 'SEO HTTP checks passed'

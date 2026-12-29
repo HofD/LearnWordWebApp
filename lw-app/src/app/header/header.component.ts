@@ -31,6 +31,11 @@ export class HeaderComponent implements OnInit {
     return this.authService.isLoggedIn();
   }
 
+  get homePath(): string {
+    if (!this.i18n.page() || this.isLoggedIn()) return '/collections';
+    return this.i18n.language() === 'ru' ? '/ru' : '/';
+  }
+
   logout = () => {
     this.authService.logout();
   }

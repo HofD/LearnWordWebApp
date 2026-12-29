@@ -31,7 +31,9 @@ export class AppComponent {
     this.router.events
       .pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd))
       .subscribe(event => {
-        this.seo.update(event.urlAfterRedirects.split(/[?#]/)[0]);
+        const path = event.urlAfterRedirects.split(/[?#]/)[0];
+        this.i18n.onNavigation(path);
+        this.seo.update(path);
         this.analytics.hit(event.urlAfterRedirects);
       });
   }

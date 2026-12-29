@@ -1,10 +1,26 @@
 {
   "/": {
+    "lang": "en", "topic": "home", "contentKey": "home-en", "published": true,
+    "image": "/preview.png",
     "title": "Learn Word — AI vocabulary cards and spaced repetition",
-    "description": "Learn Word is a free AI-assisted vocabulary app for creating flashcards from texts, saving translations and transcriptions, and reviewing words with spaced repetition."
+    "description": "Turn a passage into vocabulary flashcards with Learn Word. Check AI suggestions, save translations and review words with spaced repetition for free."
   },
   "/about": {
+    "lang": "en", "topic": "about", "contentKey": "about-en", "published": true,
+    "image": "/preview.png",
     "title": "About Learn Word — How AI flashcards and review work",
-    "description": "See how Learn Word turns your texts into draft flashcards, lets you check translations and organizes vocabulary for spaced repetition."
+    "description": "Follow one word from a sentence to a flashcard. See how to check a translation, organize a collection and practice recall in Learn Word."
+  },
+  "/ru/": {
+    "lang": "ru", "topic": "home", "contentKey": "home-ru", "published": true,
+    "image": "/preview.png",
+    "title": "Learn Word — карточки из текста и интервальные повторения",
+    "description": "Учите слова на примерах из своих текстов. ИИ предложит карточки, а вы проверите перевод и сохраните слова для интервальных повторений в Learn Word."
+  },
+  "/ru/about": {
+    "lang": "ru", "topic": "about", "contentKey": "about-ru", "published": true,
+    "image": "/preview.png",
+    "title": "О Learn Word — как создать карточку и повторять слова",
+    "description": "Посмотрите на примере, как проверить перевод в контексте, добавить карточку в коллекцию и оценить свой ответ на тренировке в Learn Word."
   }
 }

@@ -74,18 +74,6 @@ export const uiText = {
     footer: {
       rights: 'All rights reserved.'
     },
-    home: {
-      title: 'Learn Word',
-      intro: 'A free AI-assisted vocabulary app for turning texts, notes, and word lists into study-ready cards.',
-      description: 'Generate draft cards with AI, review translations and transcriptions before saving, organize words into topic collections, and practice them with spaced repetition.',
-      highlights: [
-        'Create vocabulary cards faster from your own texts',
-        'Keep translations, transcriptions, and topic collections together',
-        'Review cards with spaced repetition when they are due'
-      ],
-      login: 'Log In',
-      register: 'Register'
-    },
     login: {
       title: 'Log In',
       intro: 'Continue to your collections and review queue.',
@@ -286,13 +274,6 @@ export const uiText = {
       emptyIntro: 'There are no cards available for review in this collection.',
       backToCollections: 'Back to Collections'
     },
-    about: {
-      title: 'About Learn Word',
-      intro: 'Learn Word is an AI-assisted vocabulary learning app for creating cards from real texts and reviewing them over time.',
-      free: 'The app is free to use. Create an account, generate draft cards with AI, check translations and transcriptions, save your own collections, and return to review them at your pace.',
-      note: 'It is made for everyday language practice: quick card creation, clear review flows, and spaced repetition without unnecessary setup.',
-      version: 'Version'
-    },
     errors: {
       wrongCredentials: 'Wrong username or password.',
       emailNotConfirmed: 'Please confirm your email before logging in. Check your inbox for the confirmation link; if it is missing, register again with the same email to resend it.',
@@ -364,18 +345,6 @@ export const uiText = {
     },
     footer: {
       rights: 'Все права защищены.'
-    },
-    home: {
-      title: 'Learn Word',
-      intro: 'Бесплатное приложение с AI для изучения иностранных слов и создания карточек из текстов, заметок и списков слов.',
-      description: 'Создавайте черновики карточек с AI, проверяйте переводы и транскрипции перед сохранением, собирайте слова в тематические коллекции и повторяйте их по интервальной системе.',
-      highlights: [
-        'Быстрее создавайте карточки из своих текстов',
-        'Храните переводы, транскрипции и тематические коллекции вместе',
-        'Повторяйте карточки по интервальной системе, когда они снова нужны'
-      ],
-      login: 'Войти',
-      register: 'Регистрация'
     },
     login: {
       title: 'Вход',
@@ -576,13 +545,6 @@ export const uiText = {
       emptyTitle: 'Нет карточек для повторения',
       emptyIntro: 'В этой коллекции нет карточек, доступных для повторения.',
       backToCollections: 'Назад к коллекциям'
-    },
-    about: {
-      title: 'О Learn Word',
-      intro: 'Learn Word — приложение с AI для изучения слов: создавайте карточки из реальных текстов и повторяйте их со временем.',
-      free: 'Приложение бесплатное. Создайте аккаунт, генерируйте черновики карточек с AI, проверяйте переводы и транскрипции, сохраняйте коллекции и возвращайтесь к повторению в удобном темпе.',
-      note: 'Оно сделано для повседневной языковой практики: быстрое создание карточек, понятное повторение и интервальная система без лишней настройки.',
-      version: 'Версия'
     },
     errors: {
       wrongCredentials: 'Неверное имя пользователя или пароль.',

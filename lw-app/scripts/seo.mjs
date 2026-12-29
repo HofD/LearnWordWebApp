@@ -1,35 +1,56 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
+import { pageHead } from '../src/app/page-head.mjs';
+import { renderPublic, renderHeader } from '../src/app/public-content.mjs';
 
-const pages = JSON.parse(readFileSync('src/app/pages.json', 'utf8'));
+const read = file => readFileSync(file, 'utf8');
+const source = read('src/app/pages.json');
+const pages = JSON.parse(source);
+const routes = Object.keys(pages);
+assert.equal([...source.matchAll(/"\/[^"]*"\s*:/g)].length, routes.length, 'Duplicate URL');
 const dist = 'dist/lw-app/browser/';
-const template = readFileSync(dist + 'index.html', 'utf8');
-const origin = 'https://learnword.online';
+const template = read(dist + 'index.html');
+assert.match(template, /<app-root><\/app-root>/);
+assert.match(template, /<title>Learn Word<\/title>/);
+const files = Object.fromEntries([...read('nginx.conf').matchAll(/location = (\S+) \{ [^{}]*try_files \/([\w-]+\.html) =404; \}/g)]
+  .map(([, path, file]) => [path, file]));
+const angular = [...read('src/app/app.routes.ts').matchAll(/path:\s*'([^']*)',\s*component:\s*HomeComponent/g)]
+  .map(([, path]) => path === 'ru' ? '/ru/' : '/' + path);
+assert.deepEqual(angular.sort(), routes.sort(), 'Angular public routes');
+assert.deepEqual(Object.keys(files).sort(), routes, 'Nginx public routes');
+assert.equal(new Set(Object.values(files)).size, routes.length);
+for (const key of ['title', 'description', 'contentKey']) {
+  assert.equal(new Set(Object.values(pages).map(p => p[key].trim())).size, routes.length, 'Duplicate ' + key);
+}
 
-function render(path, file) {
-  const page = pages[path];
-  const url = origin + path;
-  let html = template.replace(/<title>.*?<\/title>/, '<title>' + (page?.title ?? 'Learn Word') + '</title>');
-  const tags = {
-    'robots': page ? 'index, follow' : 'noindex, nofollow',
-    'description': page?.description,
-    'og:title': page?.title,
-    'twitter:title': page?.title,
-    'og:description': page?.description,
-    'twitter:description': page?.description,
-    'og:url': page && url
-  };
-  for (const [key, value] of Object.entries(tags)) {
-    const pattern = new RegExp('<meta (name|property)="' + key + '"[^>]*>');
-    assert.match(html, pattern);
-    html = html.replace(pattern, value ? '<meta $1="' + key + '" content="' + value + '">' : '');
-  }
-  html = html.replace(/<link rel="canonical"[^>]*>/, page ? '<link rel="canonical" href="' + url + '">' : '');
-  assert.equal(html.includes('rel="canonical"'), !!page);
-  if (!page) html = html.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, '');
+function write(file, path, body, lang) {
+  const html = template.replace('<html lang="en"', '<html lang="' + lang + '"')
+    .replace('<title>Learn Word</title>', () => pageHead(pages, path))
+    .replace('<app-root></app-root>', () => '<app-root>' + body + '</app-root>');
   writeFileSync(dist + file, html);
 }
 
-render('/', 'index.html');
-render('/about', 'about.html');
-render('', 'private.html');
+for (const [path, key] of Object.entries({'/':'home-en','/ru/':'home-ru','/about':'about-en','/ru/about':'about-ru'})) {
+  assert.equal(pages[path]?.contentKey, key, 'Missing translation at ' + path);
+}
+for (const path of routes) {
+  const { contentKey, lang, topic, image, title, description, published } = pages[path];
+  assert.equal(published, true, 'Keep drafts outside the shipped registry');
+  assert.match(path, /^\/[a-z0-9/-]*$/);
+  assert.equal(contentKey, topic + '-' + lang);
+  assert.ok(title.trim() && description.trim());
+  assert.match(image, /^\/[\w/-]+\.png$/);
+  const png = readFileSync(dist + image);
+  assert.equal(png.readUInt32BE(16), 1200);
+  assert.equal(png.readUInt32BE(20), 630);
+  const body = '<div class="app-layout"><header class="bg-dark">' + renderHeader(contentKey)
+    + '</header><main class="app-main">' + renderPublic(contentKey) + '</main></div>';
+  for (const [, href] of body.matchAll(/href="([^"]+)"/g)) {
+    assert.ok(pages[href] || ['/register','/login'].includes(href), 'Missing destination ' + href);
+  }
+  write(files[path], path, body, lang);
+}
+write('private.html', '', '', 'en');
+writeFileSync(dist + 'seo-check.txt', routes.join('\n') + '\n');
+writeFileSync(dist + 'sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+  + routes.map(path => '  <url><loc>https://learnword.online' + path + '</loc></url>').join('\n') + '\n</urlset>\n');

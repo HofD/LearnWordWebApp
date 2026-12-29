@@ -52,4 +52,12 @@ analytics.hit('/login');
 analytics.reachGoal('EMAIL_CONFIRMED');
 assert.equal(calls.at(-1)[2], 'EMAIL_CONFIRMED');
 assert.doesNotMatch(JSON.stringify(calls), /private|secret/);
+for (const path of ["/", "/ru/", "/ru/about", "/register", "/ru/about"]) {
+  const before = calls.length;
+  location.href = origin + path + "?utm_source=seo&token=secret#private";
+  analytics.hit(location.href);
+  assert.equal(calls.length, before + 1);
+  assert.equal(calls.at(-1)[2], origin + path + "?utm_source=seo");
+}
+assert.doesNotMatch(JSON.stringify(calls), /private|secret/);
 console.log('Analytics queue checks passed');

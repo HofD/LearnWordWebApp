@@ -20,7 +20,7 @@ export class I18nService {
     return {
       ...language,
       path: topic ? (pair ?? home)?.[0] : undefined,
-      label: topic && !pair ? uiText[language.code].header.home + ' · ' + language.label : language.shortLabel
+      label: topic && !pair ? uiText[language.code].header.home + ' · ' + language.shortLabel : language.shortLabel
     };
   }));
 

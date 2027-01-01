@@ -22,5 +22,17 @@
     "image": "/preview.png",
     "title": "О Learn Word — как создать карточку и повторять слова",
     "description": "Посмотрите на примере, как проверить перевод в контексте, добавить карточку в коллекцию и оценить свой ответ на тренировке в Learn Word."
+  },
+  "/ru/english-flashcards": {
+    "lang": "ru", "topic": "english-flashcards", "contentKey": "english-flashcards-ru", "published": true,
+    "image": "/preview.png",
+    "title": "Карточки английских слов по теме «На вокзале» — Learn Word",
+    "description": "Проверьте себя на четырёх карточках с переводом и примерами на английском. Узнайте, как собрать свою коллекцию слов для поездки в Learn Word."
+  },
+  "/ru/spaced-repetition": {
+    "lang": "ru", "topic": "spaced-repetition", "contentKey": "spaced-repetition-ru", "published": true,
+    "image": "/preview.png",
+    "title": "Интервальное повторение слов на примере трёх занятий — Learn Word",
+    "description": "Проследите за одной карточкой от первой ошибки до уверенного ответа. Узнайте, как выбрать оценку и как она влияет на следующее повторение в Learn Word."
   }
 }

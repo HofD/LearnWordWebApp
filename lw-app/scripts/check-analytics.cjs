@@ -52,11 +52,15 @@ analytics.hit('/login');
 analytics.reachGoal('EMAIL_CONFIRMED');
 assert.equal(calls.at(-1)[2], 'EMAIL_CONFIRMED');
 assert.doesNotMatch(JSON.stringify(calls), /private|secret/);
-for (const path of ["/", "/ru/", "/ru/about", "/register", "/ru/about"]) {
+const pages = require('../src/app/pages.json');
+for (const path of [...Object.keys(pages), '/register', '/ru/about']) {
   const before = calls.length;
+  const previous = calls.at(-1);
   location.href = origin + path + "?utm_source=seo&token=secret#private";
   analytics.hit(location.href);
   assert.equal(calls.length, before + 1);
+  assert.equal(calls.at(-1)[1], 'hit');
+  if (previous[1] === 'hit') assert.equal(calls.at(-1)[3].referer, previous[2]);
   assert.equal(calls.at(-1)[2], origin + path + "?utm_source=seo");
 }
 assert.doesNotMatch(JSON.stringify(calls), /private|secret/);

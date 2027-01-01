@@ -43,8 +43,18 @@ for (const path of routes) {
   const png = readFileSync(dist + image);
   assert.equal(png.readUInt32BE(16), 1200);
   assert.equal(png.readUInt32BE(20), 630);
+  const main = renderPublic(contentKey);
+  const hrefs = [...main.matchAll(/href="([^"]+)"/g)].map(match => match[1]);
+  assert.ok(hrefs.includes('/register'), 'Missing registration link on ' + path);
+  const related = routes.filter(route => pages[route].lang === lang && !['home','about'].includes(pages[route].topic));
+  if (topic === 'home') {
+    for (const route of related) assert.ok(hrefs.includes(route), 'Missing topic link to ' + route);
+  } else if (topic !== 'about') {
+    assert.ok(hrefs.some(route => pages[route]?.contentKey === 'home-' + lang), 'Missing home link on ' + path);
+    assert.ok(related.some(route => route !== path && hrefs.includes(route)), 'Missing related topic on ' + path);
+  }
   const body = '<div class="app-layout"><header class="bg-dark">' + renderHeader(contentKey)
-    + '</header><main class="app-main">' + renderPublic(contentKey) + '</main></div>';
+    + '</header><main class="app-main">' + main + '</main></div>';
   for (const [, href] of body.matchAll(/href="([^"]+)"/g)) {
     assert.ok(pages[href] || ['/register','/login'].includes(href), 'Missing destination ' + href);
   }

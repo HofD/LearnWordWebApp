@@ -27,5 +27,7 @@ export const routes: Routes = [
     { path: 'coach-diagnostics/:sessionId', loadComponent: () => import('./coach/coach-diagnostics.component').then(module => module.CoachDiagnosticsComponent), canActivate: [authGuard] },
     { path: 'about', component: HomeComponent },
     { path: 'ru', component: HomeComponent },
+    { path: 'ru/english-flashcards', component: HomeComponent },
+    { path: 'ru/spaced-repetition', component: HomeComponent },
     { path: 'ru/about', component: HomeComponent }
 ];

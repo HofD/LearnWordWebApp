@@ -6,6 +6,7 @@ const origin = 'https://learnword.online';
 const base = 'http://127.0.0.1:' + Number(process.env.PORT || 8099);
 const storage = 'learnword-ui-language';
 const errors = [];
+const topics = Object.keys(pages).filter(path => !['home','about'].includes(pages[path].topic));
 async function run(browser) {
   for (const width of [360, 1440]) {
     const snapshots = {};
@@ -28,6 +29,7 @@ async function run(browser) {
         await p.waitForSelector('html[lang="'+pages[path].lang+'"] main h1');
       };
       const snapshot = () => p.evaluate(() => ({
+        links:[...document.querySelectorAll('main a[href]')].map(a=>a.getAttribute('href')),
         body:document.querySelector('main').textContent.replace(/\s+/g,' ').trim(),
         head:[...document.head.querySelectorAll('title,meta[name=description],meta[name=robots],meta[property],meta[name^="twitter:"],link[rel=canonical],link[rel=alternate],script[type="application/ld+json"]')]
           .map(n=>n.outerHTML).sort()
@@ -44,10 +46,21 @@ async function run(browser) {
         assert.equal(await p.title(),page.title);
         assert.equal(await p.locator('h1').count(),1);
         assert.equal(await p.locator('link[rel=canonical]').getAttribute('href'),origin+path);
-        assert.equal(await p.locator('link[rel=alternate]').count(),3);
+        const translated = ['home','about'].includes(page.topic);
+        assert.equal(await p.locator('link[rel=alternate]').count(),translated ? 3 : 0);
         const ld = JSON.parse(await p.locator('script[type="application/ld+json"]').textContent());
-        assert.equal(ld['@type'],page.topic==='home'?'EducationalApplication':'AboutPage');
-        for (const lang of ['en','ru','x-default']) {
+        assert.equal(ld['@type'],page.topic==='home'?'EducationalApplication':page.topic==='about'?'AboutPage':'WebPage');
+        assert.equal(ld.name,page.topic==='home'?'Learn Word':page.title);
+        assert.equal(ld.description,page.description);
+        if (!translated) {
+          const en = p.locator('header a[hreflang=en]');
+          assert.equal(await en.getAttribute('href'),'/');
+          assert.match(await en.textContent(),/Home/);
+          assert.ok(await p.locator('main a[href="/ru/"]').isVisible());
+          assert.ok(topics.some(other => other !== path && state.links.includes(other)));
+        }
+        if (path === '/ru/') for (const topic of topics) assert.ok(state.links.includes(topic));
+        for (const lang of translated ? ['en','ru','x-default'] : []) {
           const pair = Object.entries(pages).find(([,item])=>item.topic===page.topic && item.lang===(lang==='ru'?'ru':'en'));
           assert.equal(await p.locator('link[hreflang="'+lang+'"]').getAttribute('href'),origin+pair[0]);
         }
@@ -64,10 +77,43 @@ async function run(browser) {
         assert.equal(ld.inLanguage,page.lang);
         assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),width);
         assert.ok(await p.locator('main a[href="/register"]').isVisible());
+        if (path === '/ru/english-flashcards') {
+          const cards = p.locator('main details');
+          assert.equal(await cards.count(),4);
+          for (const card of await cards.all()) {
+            const answer = card.locator('p');
+            assert.ok(await answer.isHidden());
+            await card.locator('summary').press('Enter');
+            await answer.waitFor({state:'visible'});
+          }
+          await p.evaluate(()=>window.scrollTo(0,0));
+        }
         if(process.env.SHOTS) await p.screenshot({path:process.env.SHOTS+'/'+page.contentKey+'-'+width+'-'+(javaScriptEnabled?'js':'static')+'.png',fullPage:true});
         console.log(width,javaScriptEnabled,path);
       }
       if (javaScriptEnabled) {
+        for (const topic of topics) {
+          await p.goto(origin+topic+'?utm_source=test&code=secret#private');
+          await p.waitForSelector('app-header');
+          assert.deepEqual(await snapshot(), snapshots[topic]);
+          const related = topics.find(other => other !== topic && snapshots[topic].links.includes(other));
+          await p.locator('main a[href="'+related+'"]').focus();
+          await p.keyboard.press('Enter');
+          await ready(related);
+          assert.deepEqual(await snapshot(), snapshots[related]);
+          await p.click('main a[href="/register"]');
+          await p.waitForSelector('html[lang=ru] #email');
+          const queue = await p.evaluate(()=>window.ym.a);
+          assert.deepEqual(queue.filter(c=>c[1]==='hit').map(c=>c[2]),
+            [origin+topic+'?utm_source=test', origin+related, origin+'/register']);
+          assert.doesNotMatch(JSON.stringify(queue), /secret|private/);
+          await p.goBack();
+          await ready(related);
+          assert.deepEqual(await snapshot(), snapshots[related]);
+          await p.click('header a[hreflang=en]');
+          await ready('/');
+          assert.deepEqual(await snapshot(), snapshots['/']);
+        }
         await p.goto(origin+'/ru/about?utm_source=test&code=secret');
         await p.waitForSelector('app-header');
         assert.deepEqual(await snapshot(),snapshots['/ru/about']);

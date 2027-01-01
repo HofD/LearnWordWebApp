@@ -44,11 +44,13 @@ export class EmailConfirmComponent implements OnInit {
     this.authService.confirmEmail(userId, encodeURIComponent(code))
       .pipe(first())
       .subscribe({
-        next: () => {
+        next: result => {
           this.alertService.success(this.i18n.text().emailConfirm.success, { keepAfterRouteChange: true });
           this.emailStatus = EmailStatus.Verified;
           this.router.navigate(['../login'], { relativeTo: this.route }).then(navigated => {
-            if (navigated) this.analytics.reachGoal(AnalyticsEvents.EmailConfirmed);
+            if (navigated && result?.firstConfirmation === true) {
+              this.analytics.reachGoal(AnalyticsEvents.EmailConfirmed);
+            }
           });
         },
         error: () => {

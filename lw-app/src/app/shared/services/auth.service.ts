@@ -108,7 +108,7 @@ export class AuthService {
     }
 
     public confirmEmail(userId: string, code: string) {
-        return this.http.get(`${environment.apiUrl}/api/account/confirm?userId=${userId}&code=${code}`, httpOptions).pipe(
+        return this.http.get<{ firstConfirmation: boolean } | null>(`${environment.apiUrl}/api/account/confirm?userId=${userId}&code=${code}`, httpOptions).pipe(
             catchError(this.handleError)
         );
     }

@@ -96,6 +96,40 @@ describe('RegisterComponent', () => {
     solve('third');
     component.register();
     http.expectOne(req => req.url.endsWith('/api/account/register')).flush(null);
-    expect(goal.calls.allArgs()).toEqual([['REGISTER_OPENED'], ['REGISTER_CAPTCHA_SOLVED'], ['REGISTER_ACCEPTED']]);
+    expect(goal.calls.allArgs().filter(([name]) => name !== 'REGISTER_CAPTCHA_LOAD')).toEqual([['REGISTER_OPENED'], ['REGISTER_CAPTCHA_SOLVED'], ['REGISTER_ACCEPTED']]);
+  });
+
+  it('reports a single sanitized widget failure, discards stale callbacks and counts retries', async () => {
+    const config = { enabled: true, siteKey: 'private-fixture' };
+    let notify!: () => void;
+    window.smartCaptcha!.subscribe = (_, event, callback) => {
+      if (event === 'network-error') notify = callback;
+    };
+    await configure(config);
+    const stale = notify;
+    stale();
+    stale();
+    solve('late');
+    expect(component.canSubmit).toBeFalse();
+    component.prepareCaptcha();
+    await configure(config);
+    stale();
+    solve('fresh');
+    expect(component.canSubmit).toBeTrue();
+    const events = goal.calls.allArgs().filter(([name]) => name === 'REGISTER_CAPTCHA_LOAD').map(args => args[1]);
+    expect(events.map(e => [e.stage, e.reason, e.attempt])).toEqual([
+      ['render', 'rendered', 1], ['widget', 'network-error', 1], ['render', 'rendered', 2]
+    ]);
+    for (const data of events) {
+      expect(Object.keys(data).sort()).toEqual(['attempt', 'configMs', 'elapsedMs', 'reason', 'sdkMs', 'stage', 'stageMs']);
+      expect(data.elapsedMs).toBeGreaterThanOrEqual(data.stageMs);
+    }
+  });
+
+  it('allows registration when diagnostic delivery throws', async () => {
+    goal.and.callFake(name => { if (name === 'REGISTER_CAPTCHA_LOAD') throw Error(); });
+    await configure({ enabled: true, siteKey: 'fixture' });
+    solve('fresh');
+    expect(component.canSubmit).toBeTrue();
   });
 });

@@ -60,12 +60,19 @@ while IFS= read -r route || [ -n "$route" ]; do
   fi
 done <"$routes"
 
-for route in register login confirm forgot-password reset-password explore collections shared/collections/test collections/1 review/1 coach-diagnostics/1; do
+for route in register login forgot-password explore collections shared/collections/test collections/1 review/1 coach-diagnostics/1; do
   request "/$route?code=test" 200
   grep -iq '^X-Robots-Tag: noindex, nofollow' /tmp/headers
   grep -iq '^Cache-Control: no-cache' /tmp/headers
   grep -q 'noindex, nofollow' /tmp/page
   if grep -Eq 'rel="(canonical|alternate)"|application/ld\+json|property="og:|name="twitter:|<main[ >]|<h1[ >]' /tmp/page; then exit 1; fi
+done
+for route in profile restore confirm reset-password; do
+  request "/$route" 200
+  grep -iq '^X-Robots-Tag: noindex, nofollow' /tmp/headers
+  grep -iq '^Cache-Control: no-store' /tmp/headers
+  grep -iq '^Referrer-Policy: no-referrer' /tmp/headers
+  grep -q 'noindex, nofollow' /tmp/page
 done
 for route in missing missing.js about/missing ru/missing collections/1/missing private.html seo-check.txt; do
   request "/$route" 404

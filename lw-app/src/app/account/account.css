@@ -1,0 +1,17 @@
+h1 { font-size: 1.5rem; font-weight: 650; }
+h1, h2, p { margin: 0; }
+dialog {
+  width: min(100% - 2rem, 440px);
+  max-height: 90dvh;
+  border: 1px solid var(--lw-border);
+  border-radius: var(--lw-radius);
+  padding: 1.25rem;
+  color: var(--lw-text);
+}
+dialog::backdrop { background: rgb(0 0 0 / 48%); }
+.btn, input { min-height: 44px; }
+.form-actions .btn { flex: 1 1 auto; }
+.stack > * { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 440px) {
+  .form-actions .btn { flex-basis: 100%; }
+}

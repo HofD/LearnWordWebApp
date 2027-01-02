@@ -1,0 +1,35 @@
+<section class="page-shell-narrow ym-hide-content">
+  <div class="auth-panel stack">
+    @if (complete) {
+      @if (confirming) {
+        <h1 id="restored" role="status">{{i18n.text().account.restored}}</h1>
+        <p>{{i18n.text().account.restoredHelp}}</p>
+      } @else {
+        <h1>{{i18n.text().account.checkMail}}</h1>
+        <p id="restoreSent" role="status">{{i18n.text().account.sent}}</p>
+      }
+    } @else {
+      <h1>{{i18n.text().account.restore}}</h1>
+      <p>{{confirming ? i18n.text().account.verify : i18n.text().account.requestHelp}}</p>
+      <form class="stack" (submit)="$event.preventDefault(); submit()">
+        <div>
+          <label for="restoreEmail" class="form-label">{{i18n.text().login.email}}</label>
+          <input id="restoreEmail" class="form-control ym-disable-keys" type="email" autocomplete="username" [formControl]="email" required [readOnly]="busy">
+        </div>
+        @if (confirming) {
+          <div>
+            <label for="restorePassword" class="form-label">{{i18n.text().account.currentPassword}}</label>
+            <input id="restorePassword" class="form-control ym-disable-keys" type="password" autocomplete="current-password" [formControl]="password" required [readOnly]="busy">
+          </div>
+        }
+        @if (error) { <p role="alert" class="text-danger">{{i18n.text().account[error]}}</p> }
+        <button type="submit" class="btn btn-dark" [id]="confirming ? 'confirmRestore' : 'requestRestore'"
+                [disabled]="busy || email.invalid || (confirming && password.invalid)">
+          {{busy ? i18n.text().common.loading : confirming ? i18n.text().account.restore : i18n.text().account.send}}
+        </button>
+      </form>
+      @if (confirming) { <a href="/restore" rel="noreferrer">{{i18n.text().account.newLink}}</a> }
+    }
+    <a href="/login" rel="noreferrer">{{i18n.text().login.title}}</a>
+  </div>
+</section>

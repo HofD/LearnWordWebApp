@@ -24,6 +24,11 @@ const context = {
 vm.runInNewContext(outputText, context);
 const analytics = new context.exports.AnalyticsService('browser');
 analytics.hit(location.href);
+for (const route of ['/profile', '/restore', '/restore/', '/restore;param=value']) {
+  location.href = origin + route + '?email=private#token=secret';
+  analytics.hit(location.href);
+  analytics.reachGoal('LOGIN_SUCCESS');
+}
 assert.equal(scripts.length, 0);
 location.href = origin + '/?utm_source=test&email=private#secret';
 analytics.hit(location.href);

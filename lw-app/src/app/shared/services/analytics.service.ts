@@ -103,7 +103,7 @@ export class AnalyticsService {
         return isPlatformBrowser(this.platformId)
             && environment.production
             && window.location.hostname === 'learnword.online'
-            && !/^\/(confirm|reset-password)(\/|$)/.test(location.pathname)
+            && !/^\/(confirm|reset-password|profile|restore)([\/;]|$)/.test(location.pathname)
             && Number.isFinite(environment.yandexMetricaCounterId)
             && environment.yandexMetricaCounterId > 0;
     }

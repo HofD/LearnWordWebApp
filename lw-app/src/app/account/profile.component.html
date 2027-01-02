@@ -1,0 +1,51 @@
+<section class="page-shell-narrow stack ym-hide-content">
+  @if (scheduled) {
+    <div class="auth-panel stack" id="deletionScheduled" role="status">
+      <h1>{{i18n.text().account.scheduled}}</h1>
+      <p>{{i18n.text().account.signedOut}}</p>
+      <p>{{i18n.text().account.until}} <strong><time [attr.datetime]="scheduled">{{deadline(scheduled)}}</time></strong></p>
+      <p>{{i18n.text().account.howToRestore}}</p>
+      <a href="/restore" rel="noreferrer" class="btn btn-dark">{{i18n.text().account.restore}}</a>
+      <a href="/login" rel="noreferrer">{{i18n.text().login.title}}</a>
+    </div>
+  } @else {
+    <h1>{{i18n.text().account.settings}}</h1>
+    <div class="auth-panel stack">
+      <h2 class="h5">{{i18n.text().account.remove}}</h2>
+      @if (loading) {
+        <p role="status">{{i18n.text().common.loading}}</p>
+      } @else if (preview) {
+        <p>{{i18n.text().account.safety}}</p>
+        <p>{{i18n.text().account.grace}} <strong>{{preview.graceDays}} {{i18n.text().account.days}}</strong>.
+          {{i18n.text().account.howToRestore}}</p>
+        <p>{{i18n.text().account.visibility}}</p>
+        <p>{{i18n.text().account.retention}}</p>
+        <button type="button" id="openDeletion" class="btn btn-outline-danger" (click)="open()">{{i18n.text().account.remove}}</button>
+      } @else {
+        <p role="alert">{{i18n.text().account.previewError}}</p>
+        <button type="button" class="btn btn-outline-secondary" (click)="ngOnInit()">{{i18n.text().register.retry}}</button>
+      }
+    </div>
+  }
+</section>
+<dialog #dialog class="ym-hide-content" aria-labelledby="deleteTitle" aria-describedby="consequences"
+        (cancel)="$event.preventDefault(); cancel()">
+  <form class="stack" (submit)="$event.preventDefault(); confirm()">
+    <h2 id="deleteTitle" class="h4">{{i18n.text().account.question}}</h2>
+    <p id="consequences">{{i18n.text().account.safety}}
+      @if (preview) {
+        {{i18n.text().account.previewDate}} <strong><time [attr.datetime]="preview.expiresAtUtc">{{deadline(preview.expiresAtUtc)}}</time></strong>
+      }
+    </p>
+    <div>
+      <label class="form-label" for="deletePassword">{{i18n.text().account.currentPassword}}</label>
+      <input class="form-control ym-disable-keys" id="deletePassword" type="password" [formControl]="password"
+             [readOnly]="busy" required autocomplete="current-password" autofocus>
+    </div>
+    @if (error) { <p role="alert" class="text-danger">{{i18n.text().account[error]}}</p> }
+    <div class="form-actions">
+      <button id="cancelDeletion" type="button" class="btn btn-outline-secondary" [disabled]="busy" (click)="cancel()">{{i18n.text().common.cancel}}</button>
+      <button id="confirmDeletion" type="submit" class="btn btn-danger" [disabled]="busy || !password.valid">{{busy ? i18n.text().common.loading : i18n.text().account.confirm}}</button>
+    </div>
+  </form>
+</dialog>

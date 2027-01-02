@@ -1,6 +1,7 @@
 import { ExploreComponent } from './social/explore.component';
 import { SharedCollectionComponent } from './social/shared-collection.component';
-import { Routes } from '@angular/router';
+import { inject } from '@angular/core';
+import { CanActivateFn, Router, Routes } from '@angular/router';
 import { HomeComponent } from './home/home.component';
 import { RegisterComponent } from './register/register.component';
 import { LoginComponent } from './login/login.component';
@@ -12,7 +13,17 @@ import { authGuard } from './shared/services/auth.guard';
 import { CollectionComponent } from './collection/collection.component';
 import { ReviewComponent } from './review/review.component';
 
+// A fresh document keeps an existing Webvisor session out of these forms,
+// including navigation via login returnUrl. Never forward query strings.
+const privateDocument: CanActivateFn = route => {
+    if (!inject(Router).navigated) return true;
+    location.replace('/' + route.routeConfig!.path);
+    return false;
+};
+
 export const routes: Routes = [
+    { path: 'profile', loadComponent: () => import('./account/profile.component').then(m => m.ProfileComponent), canActivate: [privateDocument, authGuard] },
+    { path: 'restore', loadComponent: () => import('./account/restore.component').then(m => m.RestoreComponent), canActivate: [privateDocument] },
     { path: '', component: HomeComponent },
     { path: 'register', component: RegisterComponent },
     { path: 'login', component: LoginComponent },

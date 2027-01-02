@@ -19,6 +19,11 @@ export class AuthInterceptor implements HttpInterceptor {
     constructor(private tokenService: TokenStorageService, private authService: AuthService) { }
 
     intercept(req: HttpRequest<any>, next: HttpHandler) {
+        // Recovery proves ownership independently. A different active session
+        // must never be sent, refreshed or cleared by the recovery request.
+        if (req.url.endsWith('/api/account/restore') || req.url.endsWith('/api/account/restore/request')) {
+            return next.handle(req);
+        }
         let authReq = req;
         const token = this.tokenService.getToken();
 
